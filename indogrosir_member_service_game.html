@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Misi Pelayanan Terbaik - Indogrosir</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Poppins:wght@400;500;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Prevent text selection while playing */
+        }
+
+        :root {
+            --primary: #FF3B30; /* Bright Red */
+            --secondary: #007AFF; /* Royal Blue */
+            --accent: #FFCC00; /* Yellow */
+            --bg-color: #F0F4F8; /* Light Blue-ish Gray */
+            --text-dark: #1F2937;
+            --white: #FFFFFF;
+            --success: #34C759;
+            --font-head: 'Fredoka', sans-serif;
+            --font-body: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: #333; /* Dark outside the game container */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent body scroll, container handles scrolling */
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 480px; /* Mobile width constraint for desktop view */
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--secondary) 1px, transparent 1px), radial-gradient(var(--secondary) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            /* Faint pop-art background */
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #game-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.92);
+            z-index: 0;
+        }
+
+        #hud {
+            display: none; /* Hidden on login */
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            padding: 15px;
+            z-index: 50;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-bottom: 2px solid var(--secondary);
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lives {
+            color: var(--primary);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .controls button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .progress-wrapper {
+            width: 100%;
+            height: 10px;
+            background: #E5E7EB;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-head);
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 30px;
+            font-family: var(--font-head);
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #CC2F26; /* Neumorphic/Retro 3D effect */
+            transition: all 0.1s ease;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #CC2F26;
+        }
+
+        .btn-blue {
+            background-color: var(--secondary);
+            box-shadow: 0 4px 0 #0059B3;
+        }
+        
+        .btn-blue:active {
+            box-shadow: 0 0 0 #0059B3;
+        }
+
+        .login-box {
+            background: var(--white);
+            padding: 30px 20px;
+            border-radius: 20px;
+            border: 3px solid var(--secondary);
+            margin: auto;
+            width: 100%;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6B7280;
+            margin-top: auto;
+            padding-bottom: 10px;
+        }
+
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .avatar-svg {
+            width: 120px;
+            height: 120px;
+            background: #EBF5FF;
+            border-radius: 50%;
+            border: 3px solid var(--secondary);
+        }
+
+        .dialog-box {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid var(--secondary);
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .dialog-box::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 10px 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent var(--secondary) transparent;
+        }
+
+        .interactive-area {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            min-height: 50px;
+            padding: 10px;
+            background: #F9FAFB;
+            border-radius: 10px;
+            border: 2px dashed #D1D5DB;
+        }
+
+        .drag-item {
+            background: var(--accent);
+            color: var(--text-dark);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid #E6B800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.1s, border-color 0.1s;
+        }
+
+        .drag-item.selected {
+            border-color: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255, 39, 48, 0.5);
+            background: var(--white);
+        }
+
+        .dropzone {
+            background: #F3F4F6;
+            border: 2px dashed #9CA3AF;
+            border-radius: 10px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #9CA3AF;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .dropzone.active-target {
+            background: #DBEAFE;
+            border-color: var(--secondary);
+        }
+
+        .dropzone .drag-item {
+            width: 100%;
+            margin: 0;
+            box-shadow: none;
+        }
+
+        .org-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .org-level {
+            width: 80%;
+        }
+
+        .org-branches {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .org-branches .dropzone {
+            flex: 1;
+        }
+
+        .clean-grid, .grooming-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .clean-grid .dropzone, .grooming-grid .dropzone {
+            flex-direction: column;
+            padding: 15px 5px;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #6B7280;
+            justify-content: flex-start; /* Align items to top */
+            min-height: 120px; /* Make it taller to hold multiple items */
+        }
+        
+        #pool-grooming .drag-item, #dz-container-grooming .drag-item {
+            font-size: 0.75rem;
+            padding: 5px 8px;
+            margin-bottom: 5px;
+        }
+
+        .clean-grid .icon { font-size: 2rem; }
+
+        .choice-btn {
+            background: #F9FAFB;
+            border: 2px solid #E5E7EB;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: block;
+            width: 100%;
+        }
+
+        .choice-btn:hover, .choice-btn.selected {
+            border-color: var(--secondary);
+            background: #EFF6FF;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .modal h2 { margin-bottom: 10px; }
+        .modal p { font-size: 0.95rem; color: #4B5563; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.4s; }
+
+        @keyframes floatHero {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .hero-illustration {
+            display: flex;
+            justify-content: center;
+            margin-bottom: -10px;
+            animation: floatHero 4s ease-in-out infinite;
+        }
+
+        #confetti {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 90;
+            display: none;
+        }
+
+        .certificate {
+            border: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 10px;
+            background: #FFF9E6;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .cert-title { color: var(--primary); font-size: 1.5rem; margin-bottom: 5px; }
+        .cert-name { font-size: 1.2rem; font-weight: bold; color: var(--secondary); text-transform: uppercase; margin: 10px 0;}
+
+        .hint-text {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: #EFF6FF;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .quiz-counter {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-box {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+            border: 2px solid #E5E7EB;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .summary-title {
+            color: var(--secondary);
+            font-family: var(--font-head);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 2px dashed #E5E7EB;
+            padding-bottom: 10px;
+        }
+        .summary-item {
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .summary-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            background: #F3F4F6;
+            padding: 5px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="confetti"></canvas>
+
+    <!-- HUD -->
+    <header id="hud">
+        <div class="hud-top">
+            <div class="lives" id="lives-display">❤️❤️❤️❤️❤️</div>
+            <div class="controls">
+                <button id="muteBtn" onclick="toggleMute()">🔊</button>
+            </div>
+        </div>
+        <div class="progress-wrapper">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </header>
+
+    <div id="screen-login" class="screen active">
+        <!-- Hero Image / Graphic -->
+        <div class="hero-illustration">
+            <svg viewBox="0 0 400 220" width="100%" height="auto" style="max-width: 300px;" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="blobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#DBEAFE" />
+                        <stop offset="100%" stop-color="#93C5FD" />
+                    </linearGradient>
+                </defs>
+                <path d="M 50 110 C 20 50, 100 10, 200 20 C 320 30, 380 80, 350 160 C 320 230, 100 220, 50 110 Z" fill="url(#blobGrad)" opacity="0.8"/>
+                
+                <g transform="translate(60, 60) scale(1.2)">
+                    <polygon points="10,0 13,7 20,7 15,12 17,20 10,15 3,20 5,12 0,7 7,7" fill="#FFCC00" />
+                </g>
+                <g transform="translate(320, 110) scale(1.8)">
+                    <polygon points="10,0 13,7 20,7 15,12 17,20 10,15 3,20 5,12 0,7 7,7" fill="#FFCC00" />
+                </g>
+                <g transform="translate(40, 160) scale(0.8)">
+                    <polygon points="10,0 13,7 20,7 15,12 17,20 10,15 3,20 5,12 0,7 7,7" fill="#FF3B30" />
+                </g>
+
+                <rect x="80" y="40" width="240" height="20" rx="10" fill="#FF3B30" />
+
+                <text x="200" y="105" font-family="Fredoka, sans-serif" font-size="32" fill="#1F2937" font-weight="bold" text-anchor="middle" letter-spacing="1">MEMBER</text>
+                <text x="200" y="135" font-family="Fredoka, sans-serif" font-size="32" fill="#007AFF" font-weight="bold" text-anchor="middle" letter-spacing="1">SERVICE</text>
+
+                <rect x="110" y="140" width="180" height="50" rx="6" fill="#007AFF" />
+                <rect x="110" y="140" width="180" height="15" fill="#0059B3" />
+                <text x="200" y="175" font-family="Fredoka, sans-serif" font-size="20" fill="white" font-weight="bold" text-anchor="middle" letter-spacing="2">WELCOME</text>
+            </svg>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 20px; margin-top: 10px;">
+            <h1 style="color: var(--primary); font-size: 2.2rem; line-height: 1.1;">MISI PELAYANAN<br>TERBAIK</h1>
+            <p style="font-weight: 600; color: var(--secondary);">Indogrosir</p>
+        </div>
+        
+        <div class="login-box">
+            <p>Silakan Lengkapi Data Diri Anda untuk Memulai Misi.</p>
+            <div class="input-group">
+                <label>Nama</label>
+                <input type="text" id="input-nama" placeholder="Cth: Budi Santoso" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>NIK (Nomor Induk Karyawan)</label>
+                <input type="number" id="input-nik" placeholder="Cth: 123456" autocomplete="off">
+            </div>
+            <button class="btn" onclick="startGame()">Mulai Misi 🚀</button>
+        </div>
+
+        <div class="footer">Education & Training Dept. &copy; 2026</div>
+    </div>
+
+    <div id="screen-briefing" class="screen">
+        <h2>Selamat Datang, <span id="player-name-display"></span>!</h2>
+        
+        <div class="avatar-container">
+            <svg viewBox="0 0 100 100" class="avatar-svg">
+                <path d="M 25 30 Q 50 -10 75 30 L 85 70 Q 85 85 50 85 Q 15 85 15 70 Z" fill="#3b2410"/>
+                <rect x="42" y="65" width="16" height="15" fill="#FFE0BD" />
+                <circle cx="50" cy="45" r="23" fill="#FFE0BD"/>
+                <path d="M 27 45 Q 35 15 50 18 Q 65 15 73 45 Q 60 25 50 25 Q 40 25 27 45 Z" fill="#2a180a"/>
+                <path d="M 38 43 Q 41 40 44 43" stroke="#000" stroke-width="2" fill="none"/>
+                <path d="M 56 43 Q 59 40 62 43" stroke="#000" stroke-width="2" fill="none"/>
+                <circle cx="41" cy="44" r="2" fill="#000"/>
+                <circle cx="59" cy="44" r="2" fill="#000"/>
+                <circle cx="36" cy="50" r="4" fill="#ffb3ba" opacity="0.7"/>
+                <circle cx="64" cy="50" r="4" fill="#ffb3ba" opacity="0.7"/>
+                <path d="M 46 55 Q 50 58 54 55" stroke="#d66" stroke-width="2" fill="none"/>
+                <path d="M 25 100 L 30 75 Q 50 65 70 75 L 75 100 Z" fill="#007AFF"/>
+                <path d="M 42 75 L 50 85 L 58 75 Z" fill="#FFF"/>
+                <path d="M 48 80 L 52 80 L 50 95 Z" fill="#FF3B30"/>
+            </svg>
+        </div>
+
+        <div class="dialog-box">
+            <p>"Halo! Saya Mission Guide yang akan memandu Anda untuk menjalankan Misi Bintang Pelayanan. Misi ini harus dijalankan oleh Anda sebagai Tim Member Service Indogrosir."</p>
+            <p><strong>Kenapa misi ini penting?</strong><br>Kesan pertama pelanggan ada di tangan kita! Pelayanan yang bersih, rapi, dan profesional akan membuat mereka selalu kembali.</p>
+        </div>
+
+        <div class="interactive-area" style="background: transparent; box-shadow: none;">
+            <p>Kumpulkan poin dan selesaikan 3 zona untuk meraih lencana <strong>"Bintang Pelayanan"</strong> untuk toko Indogrosir!</p>
+            <ul style="font-size: 0.85rem; margin-left: 20px; color: #4B5563; margin-bottom: 20px;">
+                <li>Nyawa Anda: 5 ❤️ (Salah = -1 ❤️)</li>
+                <li>Jika nyawa habis, Anda harus mengulang zona tersebut.</li>
+            </ul>
+            <button class="btn btn-blue" onclick="nextScreen(2)">Siap Memulai! 💪</button>
+        </div>
+    </div>
+
+    <div id="screen-misi1a" class="screen">
+        <h3>Zona Orientasi 1/2</h3>
+        <p>Pahami fundamental peran kita. Klik kartu untuk membaca!</p>
+        
+        <div class="avatar-container" style="transform: scale(0.7); margin-bottom: 0;">
+            <div style="width:80px; height:80px; background:#EBF5FF; border-radius:50%; border:2px solid var(--secondary); display:flex; justify-content:center; align-items:center; font-size: 2rem;">👩🏻‍💼</div>
+        </div>
+
+        <div class="dialog-box" id="dialog-card" style="cursor: pointer;" onclick="nextDialog()">
+            <p id="dialog-text" style="font-size: 1.1rem; font-weight: 500;">(Tap untuk mulai membaca...)</p>
+            <div style="text-align: right; font-size: 0.8rem; color: var(--secondary);">Tap kartu ➔</div>
+        </div>
+        
+        <div class="progress-indicator" style="text-align:center; font-size:0.8rem; margin-bottom:10px;" id="dialog-progress">0/3 Dibaca</div>
+
+        <button class="btn btn-blue" id="btn-dialog-next" style="display:none;" onclick="completeDialog()">Lanjut ke Struktur Organisasi ➔</button>
+    </div>
+
+    <div id="screen-misi1b" class="screen">
+        <h3>Zona Orientasi 2/2</h3>
+        <p>Susun Struktur Organisasi Member Service!</p>
+        <div class="hint-text">💡 Tap item kuning, lalu tap nomor yang sesuai urutan jabatan.</div>
+
+        <div class="interactive-area">
+            <div class="item-pool" id="pool-org">
+                <div class="drag-item" data-id="Store Manager" onclick="selectItem(this)">Store Manager</div>
+                <div class="drag-item" data-id="MS Jr. Manager" onclick="selectItem(this)">MS Jr. Manager</div>
+                <div class="drag-item" data-id="SPV MS" onclick="selectItem(this)">SPV MS</div>
+                <div class="drag-item" data-id="Sr. Clerk MS" onclick="selectItem(this)">Sr. Clerk MS</div>
+                <div class="drag-item" data-id="Deposit" onclick="selectItem(this)">Deposit</div>
+                <div class="drag-item" data-id="Gift Counter" onclick="selectItem(this)">Gift Counter</div>
+                <div class="drag-item" data-id="Tim Virtual" onclick="selectItem(this)">Tim Virtual</div>
+            </div>
+
+            <div class="org-chart" id="dz-container-org">
+                <div class="org-level dropzone" data-target="Store Manager" onclick="placeItem(this)">1</div>
+                <div style="height: 15px; width: 2px; background: #9CA3AF;"></div>
+                <div class="org-level dropzone" data-target="MS Jr. Manager" onclick="placeItem(this)">2</div>
+                <div style="height: 15px; width: 2px; background: #9CA3AF;"></div>
+                <div class="org-level dropzone" data-target="SPV MS" onclick="placeItem(this)">3</div>
+                <div style="height: 15px; width: 2px; background: #9CA3AF;"></div>
+                <div class="org-level dropzone" data-target="Sr. Clerk MS" onclick="placeItem(this)">4</div>
+                <div style="height: 15px; width: 2px; background: #9CA3AF;"></div>
+                <div style="width: 80%; height: 2px; background: #9CA3AF;"></div>
+                <div class="org-branches">
+                    <div class="dropzone" data-target="parallel" onclick="placeItem(this)">5</div>
+                    <div class="dropzone" data-target="parallel" onclick="placeItem(this)">6</div>
+                    <div class="dropzone" data-target="parallel" onclick="placeItem(this)">7</div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-blue" id="btn-check-org" style="display:none;" onclick="checkOrg()">Evaluasi Jawaban ✔️</button>
+    </div>
+
+    <div id="screen-misi2" class="screen">
+        <h3>Zona Kilau (Area Kerja)</h3>
+        <p>Toko harus bersih! Cocokkan alat dengan area yang tepat.</p>
+        <div class="hint-text">💡 Tap alat kebersihan, lalu tap area kerjanya.</div>
+
+        <div class="interactive-area">
+            <div class="item-pool" id="pool-clean">
+                <div class="drag-item" data-id="Lap Microfiber" onclick="selectItem(this)">Lap Microfiber</div>
+                <div class="drag-item" data-id="Plas Chamois" onclick="selectItem(this)">Plas Chamois</div>
+                <div class="drag-item" data-id="Alat Khusus" onclick="selectItem(this)">Alat Khusus</div>
+                <div class="drag-item" data-id="Pel & Sapu" onclick="selectItem(this)">Pel & Sapu</div>
+            </div>
+
+            <div class="clean-grid" id="dz-container-clean">
+                <div class="dropzone" data-target="Lap Microfiber" onclick="placeItem(this)">
+                    <div class="icon">🎁</div> Produk Hadiah
+                </div>
+                <div class="dropzone" data-target="Plas Chamois" onclick="placeItem(this)">
+                    <div class="icon" style="display: flex; justify-content: center; align-items: center; height: 35px; margin-bottom: 5px;">
+                        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="14" width="32" height="5" rx="2" fill="#F59E0B"/>
+                            <rect x="5" y="19" width="4" height="15" rx="1" fill="#D97706"/>
+                            <rect x="27" y="19" width="4" height="15" rx="1" fill="#D97706"/>
+                            <rect x="11" y="19" width="14" height="6" rx="1" fill="#F59E0B"/>
+                            <rect x="15" y="21" width="6" height="2" rx="1" fill="#B45309"/>
+                        </svg>
+                    </div> Meja Kerja
+                </div>
+                <div class="dropzone" data-target="Alat Khusus" onclick="placeItem(this)">
+                    <div class="icon">🖥️</div> Komputer
+                </div>
+                <div class="dropzone" data-target="Pel & Sapu" onclick="placeItem(this)">
+                    <div class="icon">🧹</div> Lantai
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-blue" id="btn-check-clean" style="display:none;" onclick="checkClean()">Evaluasi Jawaban ✔️</button>
+    </div>
+
+    <div id="screen-misi3a" class="screen">
+        <h3>Zona Profesional 1/2</h3>
+        <p>Kelompokkan standar penampilan ini dengan benar!</p>
+        <div class="hint-text">💡 Aturan grooming mana yang untuk Pria, Wanita, atau Keduanya?</div>
+
+        <div class="interactive-area">
+            <div class="item-pool" id="pool-grooming">
+                <div class="drag-item" data-id="Pria" onclick="selectItem(this)">Tidak Berkumis</div>
+                <div class="drag-item" data-id="Pria" onclick="selectItem(this)">Tidak Berjanggut</div>
+                <div class="drag-item" data-id="Pria" onclick="selectItem(this)">Rambut Pendek Rapi</div>
+                
+                <div class="drag-item" data-id="Wanita" onclick="selectItem(this)">Rambut Diikat Kuda</div>
+                <div class="drag-item" data-id="Wanita" onclick="selectItem(this)">Make-up Natural</div>
+                <div class="drag-item" data-id="Wanita" onclick="selectItem(this)">Jilbab Bergo</div>
+                
+                <div class="drag-item" data-id="Keduanya" onclick="selectItem(this)">Kuku Bersih & Pendek</div>
+                <div class="drag-item" data-id="Keduanya" onclick="selectItem(this)">Tidak Bertato</div>
+                <div class="drag-item" data-id="Keduanya" onclick="selectItem(this)">Sepatu Dominan Hitam</div>
+            </div>
+
+            <div class="grooming-grid" id="dz-container-grooming" style="grid-template-columns: 1fr;">
+                <div class="dropzone" data-target="Pria" onclick="placeItem(this)">
+                    <div class="icon" style="font-size: 2rem; margin-bottom: 5px;">👨🏻‍💼</div>Pria
+                </div>
+                <div class="dropzone" data-target="Wanita" onclick="placeItem(this)">
+                    <div class="icon" style="font-size: 2rem; margin-bottom: 5px;">👩🏻‍💼</div>Wanita
+                </div>
+                <div class="dropzone" data-target="Keduanya" onclick="placeItem(this)">
+                    <div class="icon" style="font-size: 2rem; margin-bottom: 5px;">👫🏻</div> Untuk Keduanya
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-blue" id="btn-check-grooming" style="display:none;" onclick="checkGrooming()">Evaluasi Jawaban ✔️</button>
+    </div>
+
+    <div id="screen-misi3b" class="screen">
+        <h3>Zona Profesional 2/2</h3>
+        <div class="quiz-counter" id="quiz-counter">Kasus 1 dari 5</div>
+        
+        <div class="avatar-container" id="sim-avatar-container">
+            <div id="sim-avatar" style="width:80px; height:80px; background:#FEE2E2; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size: 2rem;">🛒</div>
+        </div>
+        
+        <div class="dialog-box">
+            <p id="sim-dialog-text">Loading pertanyaan...</p>
+        </div>
+        
+        <p style="font-weight:bold; font-size:0.9rem;">Pilih respons yang paling tepat dan profesional:</p>
+        
+        <div class="interactive-area" id="sim-choices-container" style="padding: 10px; background: transparent; box-shadow:none;">
+            <!-- Buttons will be injected here by JS -->
+        </div>
+        
+        <button class="btn btn-blue" id="btn-check-sim" style="display:none;" onclick="checkSimulation()">Kirim Respons ➔</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h1 style="color: var(--success); font-size: 2rem;">MISI SELESAI! 🎉</h1>
+        <p>Luar biasa! Anda telah membuktikan diri siap melayani pelanggan dengan standar Indogrosir.</p>
+        
+        <div class="certificate">
+            <div class="cert-title">SERTIFIKAT KELULUSAN</div>
+            <div style="font-size: 0.8rem; color: #6B7280;">Diberikan kepada:</div>
+            <div class="cert-name" id="cert-player-name">NAMA PEMAIN</div>
+            <div style="font-size: 0.9rem; margin-bottom: 10px;">NIK: <span id="cert-player-nik"></span></div>
+            <div style="font-size: 3rem; margin-bottom: 10px;">🏅</div>
+            <p style="font-size: 0.9rem; font-weight: bold; color: var(--text-dark);">"Siap Melayani dengan Sepenuh Hati!"</p>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-title">📝 Kesimpulan Misi Anda</div>
+            <div class="summary-item">
+                <div class="summary-icon">🏢</div>
+                <div><strong>Organisasi:</strong> Pahami struktur Member Service dari Manajer hingga Tim Pelaksana agar alur kerja jelas.</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">✨</div>
+                <div><strong>Area Kerja:</strong> Jaga kebersihan meja, komputer, dan produk dengan alat yang spesifik (Microfiber, Plas Chamois, dll).</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">👔</div>
+                <div><strong>Grooming:</strong> Penampilan rapi dan bersih adalah cerminan profesionalisme tim di mata member.</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">💬</div>
+                <div><strong>Pelayanan:</strong> Hadapi pelanggan dengan postur tegak, senyum, proaktif, dan selalu ikuti SOP perusahaan.</div>
+            </div>
+        </div>
+
+        <p style="margin-top: 20px; font-size: 0.8rem; color: #6B7280; text-align: center;">Silakan screenshot halaman ini sebagai bukti penyelesaian modul ke LMS Anda.</p>
+        <button class="btn" onclick="location.reload()">Main Lagi 🔄</button>
+    </div>
+
+    <!-- MODAL FEEDBACK -->
+    <div class="modal-overlay" id="feedback-modal">
+        <div class="modal">
+            <div class="modal-icon" id="modal-icon">❌</div>
+            <h2 id="modal-title">Ups, Salah!</h2>
+            <p id="modal-desc">Pesan error di sini.</p>
+            <button class="btn" style="padding: 10px; margin-top: 15px;" onclick="closeModal()">Mengerti</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- STATE MANAGEMENT ---
+    let gameState = {
+        name: "",
+        nik: "",
+        lives: 5,
+        progress: 0,
+        currentMission: 1, // To track where to reset if died
+        dialogIndex: 0
+    };
+
+    let selectedItem = null;
+    let selectedChoice = null;
+    let isChoiceCorrect = false;
+    let currentSimErrorReason = "";
+    let currentQuizIndex = 0;
+
+    // --- 4. Multiple Choice Simulation Quiz (5 Questions) ---
+    const quizQuestions = [
+        {
+            dialog: "Pelanggan Pertama: 'Permisi, saya mau daftar jadi member Indogrosir, syaratnya apa saja ya?'",
+            avatar: "🛒",
+            bgColor: "#FEE2E2",
+            choices: [
+                { text: "A. (Tetap duduk sambil main HP) 'Bisa lihat syaratnya di brosur situ ya, Pak.'", correct: false, reason: "Selalu tunjukkan postur tubuh yang baik (berdiri tegak) dan sikap ramah, jangan bermain HP." },
+                { text: "B. (Berdiri tegak, tersenyum ramah) 'Selamat pagi, Bapak! Silakan duduk. Dengan senang hati saya bantu pendaftarannya, Silakan bisa didownload terlebih dahulu aplikasi Klik Indogorsir Super App.'", correct: true, reason: "" },
+                { text: "C. (Bersandar malas di meja) 'Oh gampang, KTP aja bawa sini biar saya input.'", correct: false, reason: "Gunakan bahasa yang profesional dan sopan." }
+            ]
+        },
+        {
+            dialog: "Pelanggan Kedua: 'Mbak/Mas, ini mejanya kotor banget sih, banyak debunya!'",
+            avatar: "😠",
+            bgColor: "#FEF3C7",
+            choices: [
+                { text: "A. 'Wah masa sih Pak? Saya cek dulu ya, Bapak tunggu sini.'", correct: false, reason: "Sikap proaktif diperlukan. Minta maaf dan segera tangani." },
+                { text: "B. 'Bukan urusan saya Pak, itu urusan cleaning service.'", correct: false, reason: "Menjaga kebersihan area kerja (termasuk rak hadiah) adalah tanggung jawab kita sesuai standar." },
+                { text: "C. (Minta maaf & Senyum) 'Mohon maaf atas ketidaknyamanannya, Bapak. Saya akan segera bersihkan.'", correct: true, reason: "" }
+            ]
+        },
+        {
+            dialog: "Guide Nisa: 'Kamu melihat rekan kerjamu datang ke area layanan dengan seragam kusut dan rambut berantakan. Apa yang sebaiknya kamu lakukan?'",
+            avatar: "👩🏻‍💼",
+            bgColor: "#EBF5FF",
+            choices: [
+                { text: "A. Mengabaikannya, yang penting saya sudah rapi dan wangi.", correct: false, reason: "Sebagai satu tim, kita harus saling mengingatkan tentang standar grooming perusahaan." },
+                { text: "B. Menegurnya dengan sopan secara pribadi untuk merapikan seragam dan rambutnya sesuai SOP.", correct: true, reason: "" },
+                { text: "C. Memarahinya di depan pelanggan agar dia sadar kesalahannya.", correct: false, reason: "Menegur rekan kerja harus dilakukan secara pribadi agar tidak menjatuhkan martabatnya di depan pelanggan." }
+            ]
+        },
+        {
+            dialog: "Pelanggan Ketiga: 'Barang bawaan saya banyak, bisa titip di sini tidak? Saya mau belanja ke dalam area toko.'",
+            avatar: "🛍️",
+            bgColor: "#D1FAE5",
+            choices: [
+                { text: "A. 'Silakan bu, apakah ada barang berharganya? (konfirmasi)'", correct: true, reason: "" },
+                { text: "B. 'Taruh aja situ Bu di lantai, nanti saya liatin kalau nggak sibuk.'", correct: false, reason: "Harus menggunakan sistem/fasilitas penitipan barang (menggunakan token) agar terjamin keamanannya." },
+                { text: "C. 'Gak bisa Bu, penuh.' (Padahal rak penitipan masih kosong)", correct: false, reason: "Tugas Member Service adalah membantu pelanggan. Tidak boleh berbohong/menolak jika fasilitas masih tersedia." }
+            ]
+        },
+        {
+            dialog: "Guide Nisa: 'Toko akan segera tutup dan pelanggan terakhir sudah pulang. Apa prosedur kebersihan meja Member Service yang harus kamu lakukan?'",
+            avatar: "👩🏻‍💼",
+            bgColor: "#EBF5FF",
+            choices: [
+                { text: "A. Langsung mematikan komputer dan pulang, besok pagi saja dibersihkannya.", correct: false, reason: "Area kerja harus selalu dalam keadaan bersih saat ditinggalkan." },
+                { text: "B. Merapikan dan memastikan ketersediaan sarana kerja serta area kerja bersih.", correct: true, reason: "" },
+                { text: "C. Cukup merapikan kursi saja, meja tidak perlu dilap setiap hari.", correct: false, reason: "Permukaan meja dan peralatan operasional harus dibersihkan setiap tutup shift." }
+            ]
+        }
+    ];
+
+    let audioCtx;
+    let isMuted = false;
+    let bgmInterval;
+    let isBgmPlaying = false;
+    
+    // Kahoot-style Bouncy Electronic Pattern (16th notes in F minor)
+    const bgmNotes = [
+        349.23, 0, 349.23, 0, 415.30, 0, 392.00, 0,
+        349.23, 0, 261.63, 0, 0, 0, 0, 0,
+        349.23, 0, 349.23, 0, 466.16, 0, 415.30, 0,
+        392.00, 0, 349.23, 0, 0, 0, 0, 0,
+        523.25, 0, 523.25, 0, 466.16, 0, 415.30, 0,
+        392.00, 0, 349.23, 0, 261.63, 0, 0, 0,
+        349.23, 0, 261.63, 0, 349.23, 0, 392.00, 0,
+        415.30, 0, 392.00, 0, 349.23, 0, 0, 0
+    ];
+    let noteIdx = 0;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playTone(freq, type, duration, vol = 0.1) {
+        if (isMuted || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        // Pluck envelope for retro game show feel
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrect() {
+        initAudio();
+        playTone(523.25, 'sine', 0.1, 0.2); // C5
+        setTimeout(() => playTone(659.25, 'sine', 0.2, 0.2), 100); // E5
+    }
+
+    function playWrong() {
+        initAudio();
+        playTone(98.00, 'sawtooth', 0.15, 0.2); // G2
+        setTimeout(() => playTone(87.31, 'sawtooth', 0.3, 0.2), 150); // F2
+    }
+
+    function playBGMStep() {
+        if (!isBgmPlaying || isMuted) return;
+        const freq = bgmNotes[noteIdx];
+        if (freq > 0) {
+            playTone(freq, 'square', 0.2, 0.035); 
+        }
+        noteIdx = (noteIdx + 1) % bgmNotes.length;
+    }
+
+    function toggleMute() {
+        initAudio();
+        isMuted = !isMuted;
+        document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊';
+        if (!isMuted) {
+            if(!isBgmPlaying) {
+                isBgmPlaying = true;
+                bgmInterval = setInterval(playBGMStep, 130);
+            }
+        } else {
+            isBgmPlaying = false;
+            clearInterval(bgmInterval);
+        }
+    }
+
+    function startBGM() {
+        initAudio();
+        if(!isBgmPlaying && !isMuted) {
+            isBgmPlaying = true;
+            bgmInterval = setInterval(playBGMStep, 130);
+        }
+    }
+
+    function updateHUD() {
+        document.getElementById('lives-display').innerText = '❤️'.repeat(gameState.lives) + '💔'.repeat(5 - gameState.lives);
+        document.getElementById('progress-bar').style.width = `${gameState.progress}%`;
+    }
+
+    function switchScreen(oldId, newId) {
+        document.getElementById(oldId).classList.remove('active');
+        document.getElementById(newId).classList.add('active');
+        document.getElementById('game-container').scrollTo(0,0);
+    }
+
+    function addProgress(amount) {
+        gameState.progress = Math.min(100, gameState.progress + amount);
+        updateHUD();
+    }
+
+    // Fungsi untuk mengacak elemen HTML (untuk item drag & drop)
+    function shuffleChildren(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        for (let i = container.children.length; i >= 0; i--) {
+            container.appendChild(container.children[Math.random() * i | 0]);
+        }
+    }
+
+    // Fungsi untuk mengacak array (untuk pilihan ganda)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startGame() {
+        const nama = document.getElementById('input-nama').value.trim();
+        const nik = document.getElementById('input-nik').value.trim();
+        
+        if (nama === "" || nik === "") {
+            showModal("Perhatian", "Nama dan NIK harus diisi!", false);
+            return;
+        }
+
+        gameState.name = nama;
+        gameState.nik = nik;
+        document.getElementById('player-name-display').innerText = nama;
+        
+        // Prepare cert
+        document.getElementById('cert-player-name').innerText = nama;
+        document.getElementById('cert-player-nik').innerText = nik;
+
+        // Acak item Drag & Drop agar tidak berurutan
+        shuffleChildren('pool-org');
+        shuffleChildren('pool-clean');
+        shuffleChildren('pool-grooming');
+
+        startBGM();
+        document.getElementById('hud').style.display = 'flex';
+        
+        // Progress Start
+        gameState.progress = 5;
+        updateHUD();
+        switchScreen('screen-login', 'screen-briefing');
+    }
+
+    function nextScreen(step) {
+        initAudio();
+        if(step === 2) {
+            switchScreen('screen-briefing', 'screen-misi1a');
+            addProgress(10); // reaches 15%
+            gameState.currentMission = 1;
+        }
+    }
+
+    function loseLife(errorMessage) {
+        playWrong();
+        gameState.lives--;
+        updateHUD();
+        
+        if (gameState.lives <= 0) {
+            showModal("Misi Gagal! 💔", "Nyawa Anda habis. Anda harus mengulang zona ini dari awal.", false, true);
+        } else {
+            showModal("Ups, Kurang Tepat!", errorMessage, false);
+        }
+    }
+
+    function resetCurrentMission() {
+        gameState.lives = 5;
+        updateHUD();
+        // Determine which screen to reset
+        let screensToHide = ['screen-misi1a', 'screen-misi1b', 'screen-misi2', 'screen-misi3a', 'screen-misi3b'];
+        screensToHide.forEach(s => document.getElementById(s).classList.remove('active'));
+
+        if(gameState.currentMission === 1) {
+            resetPool('pool-org', 'dz-container-org');
+            document.getElementById('btn-check-org').style.display = 'none';
+            document.getElementById('screen-misi1b').classList.add('active'); // skip dialog on reset
+        } else if(gameState.currentMission === 2) {
+            resetPool('pool-clean', 'dz-container-clean');
+            document.getElementById('btn-check-clean').style.display = 'none';
+            document.getElementById('screen-misi2').classList.add('active');
+        } else if(gameState.currentMission === 3) {
+            resetPool('pool-grooming', 'dz-container-grooming');
+            document.getElementById('btn-check-grooming').style.display = 'none';
+            
+            // Reset Simulation to question 0
+            currentQuizIndex = 0;
+            renderQuizQuestion();
+            
+            document.getElementById('screen-misi3a').classList.add('active');
+        }
+    }
+
+    let isFatalError = false;
+    let modalActionCallback = null;
+
+    function showModal(title, desc, isSuccess, isFatal = false, callback = null) {
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-desc').innerText = desc;
+        document.getElementById('modal-icon').innerText = isSuccess ? '🌟' : '❌';
+        document.getElementById('modal-title').style.color = isSuccess ? 'var(--success)' : 'var(--primary)';
+        document.getElementById('feedback-modal').style.display = 'flex';
+        
+        isFatalError = isFatal;
+        modalActionCallback = callback; // Save the action to run after "Mengerti" is clicked
+    }
+
+    function closeModal() {
+        document.getElementById('feedback-modal').style.display = 'none';
+        
+        if(isFatalError) {
+            isFatalError = false;
+            resetCurrentMission();
+        } else if (modalActionCallback) {
+            // Execute the callback then clear it to avoid running twice
+            let tempCallback = modalActionCallback;
+            modalActionCallback = null;
+            tempCallback();
+        }
+    }
+
+    // 1. Dialog Cards
+    const dialogs = [
+        "Apa itu Member Service? Anda adalah garda terdepan Indogrosir yang memastikan setiap pelanggan mendapatkan pengalaman belanja terbaik.",
+        "Peran Anda? Melakukan pelayanan kepada Member ataupun Calon Member, Menangani Penanganan Barang Hadiah, penitipan barang, keluhan pelanggan serta pelayanan secara digital dengan baik.",
+        "Ingat! Kesan pertama adalah segalanya. Penampilan dan kebersihan area kerja kita mencerminkan kualitas perusahaan."
+    ];
+    
+    function nextDialog() {
+        initAudio();
+        const box = document.getElementById('dialog-card');
+        box.classList.add('shake');
+        setTimeout(() => box.classList.remove('shake'), 400);
+
+        if (gameState.dialogIndex < dialogs.length) {
+            document.getElementById('dialog-text').innerText = dialogs[gameState.dialogIndex];
+            gameState.dialogIndex++;
+            document.getElementById('dialog-progress').innerText = `${gameState.dialogIndex}/3 Dibaca`;
+            playTone(440, 'sine', 0.05); // blip
+        }
+        
+        if (gameState.dialogIndex === dialogs.length) {
+            box.style.cursor = 'default';
+            document.getElementById('btn-dialog-next').style.display = 'block';
+        }
+    }
+
+    function completeDialog() {
+        playCorrect();
+        addProgress(15); // reaches 30%
+        switchScreen('screen-misi1a', 'screen-misi1b');
+    }
+
+    // 2. Drag & Drop (Tap & Place) System
+    function selectItem(element) {
+        initAudio();
+        // If clicking an item already inside a dropzone, return it to its pool
+        if (element.parentElement.classList.contains('dropzone')) {
+            const poolId = getPoolIdFor(element);
+            document.getElementById(poolId).appendChild(element);
+            element.classList.remove('selected');
+            selectedItem = null;
+            checkAllPlaced(poolId);
+            playTone(300, 'sine', 0.05);
+            return;
+        }
+
+        // Normal selection from pool
+        document.querySelectorAll('.drag-item').forEach(el => el.classList.remove('selected'));
+        if (selectedItem === element) {
+            selectedItem = null; // deselect
+        } else {
+            selectedItem = element;
+            element.classList.add('selected');
+            playTone(400, 'sine', 0.05);
+        }
+    }
+
+    function placeItem(dropzone) {
+        if (!selectedItem) return;
+        
+        const isOrgZone = dropzone.closest('#dz-container-org') !== null;
+        const isCleanZone = dropzone.closest('#dz-container-clean') !== null;
+        const isGroomingZone = dropzone.closest('#dz-container-grooming') !== null;
+
+        // Prevent placing if dropzone is full ONLY for Org and Clean zones
+        if ((isOrgZone || isCleanZone) && dropzone.querySelector('.drag-item')) {
+            dropzone.classList.add('shake');
+            setTimeout(() => dropzone.classList.remove('shake'), 400);
+            return;
+        }
+
+        // Append item to dropzone
+        dropzone.appendChild(selectedItem);
+        selectedItem.classList.remove('selected');
+        playTone(600, 'sine', 0.1); // place sound
+        
+        const poolId = getPoolIdFor(selectedItem);
+        selectedItem = null;
+        
+        checkAllPlaced(poolId);
+    }
+
+    function getPoolIdFor(item) {
+        // Helper to know which pool an item belongs to based on current screen
+        if(document.getElementById('screen-misi1b').classList.contains('active')) return 'pool-org';
+        if(document.getElementById('screen-misi2').classList.contains('active')) return 'pool-clean';
+        if(document.getElementById('screen-misi3a').classList.contains('active')) return 'pool-grooming';
+        return 'pool-org';
+    }
+
+    function resetPool(poolId, containerId) {
+        const pool = document.getElementById(poolId);
+        const container = document.getElementById(containerId);
+        const items = container.querySelectorAll('.drag-item');
+        items.forEach(item => pool.appendChild(item));
+    }
+
+    function checkAllPlaced(poolId) {
+        const pool = document.getElementById(poolId);
+        let btnId = '';
+        if(poolId === 'pool-org') btnId = 'btn-check-org';
+        if(poolId === 'pool-clean') btnId = 'btn-check-clean';
+        if(poolId === 'pool-grooming') btnId = 'btn-check-grooming';
+
+        if (pool.children.length === 0) {
+            document.getElementById(btnId).style.display = 'block';
+        } else {
+            document.getElementById(btnId).style.display = 'none';
+        }
+    }
+
+    // 3. Validations (UPDATED WITH CALLBACKS)
+    function checkOrg() {
+        const dropzones = document.getElementById('dz-container-org').querySelectorAll('.dropzone');
+        let isError = false;
+        const validParallel = ["Deposit", "Gift Counter", "Tim Virtual"];
+
+        dropzones.forEach(dz => {
+            const item = dz.querySelector('.drag-item');
+            if(!item) return;
+            
+            const target = dz.getAttribute('data-target');
+            const itemId = item.getAttribute('data-id');
+
+            if (target === 'parallel') {
+                if (!validParallel.includes(itemId)) {
+                    isError = true;
+                    item.classList.add('shake');
+                    setTimeout(() => document.getElementById('pool-org').appendChild(item), 400);
+                }
+            } else {
+                if (target !== itemId) {
+                    isError = true;
+                    item.classList.add('shake');
+                    setTimeout(() => document.getElementById('pool-org').appendChild(item), 400);
+                }
+            }
+        });
+
+        if (isError) {
+            loseLife("Struktur organisasi salah! Ingat susunannya: Store Manager -> MS Jr. Manager -> SPV MS -> Sr. Clerk MS. Item yang salah telah dikembalikan.");
+            document.getElementById('btn-check-org').style.display = 'none';
+        } else {
+            playCorrect();
+            // Pass a callback function to run ONLY after "Mengerti" is clicked
+            showModal("Bagus Sekali! 🌟", "Anda telah memahami struktur organisasi Member Service.", true, false, () => {
+                switchScreen('screen-misi1b', 'screen-misi2');
+            });
+            addProgress(20); // reaches 50%
+            gameState.currentMission = 2;
+        }
+    }
+
+    function checkClean() {
+        const dropzones = document.getElementById('dz-container-clean').querySelectorAll('.dropzone');
+        let isError = false;
+
+        dropzones.forEach(dz => {
+            const item = dz.querySelector('.drag-item');
+            if(!item) return;
+            const target = dz.getAttribute('data-target');
+            const itemId = item.getAttribute('data-id');
+
+            if (target !== itemId) {
+                isError = true;
+                item.classList.add('shake');
+                setTimeout(() => document.getElementById('pool-clean').appendChild(item), 400);
+            }
+        });
+
+        if (isError) {
+            loseLife("Penggunaan alat kebersihan tidak sesuai standar! Gunakan alat yang spesifik untuk area masing-masing. (Contoh: Plas Chamois untuk meja).");
+            document.getElementById('btn-check-clean').style.display = 'none';
+        } else {
+            playCorrect();
+            showModal("Area Bersih Mengkilap! ✨", "Alat kebersihan digunakan dengan tepat. Area kerja siap digunakan!", true, false, () => {
+                switchScreen('screen-misi2', 'screen-misi3a');
+            });
+            addProgress(15); // reaches 65%
+            gameState.currentMission = 3;
+        }
+    }
+
+    function checkGrooming() {
+        const dropzones = document.getElementById('dz-container-grooming').querySelectorAll('.dropzone');
+        let isError = false;
+
+        dropzones.forEach(dz => {
+            const items = dz.querySelectorAll('.drag-item');
+            const target = dz.getAttribute('data-target');
+
+            items.forEach(item => {
+                const itemId = item.getAttribute('data-id');
+                if (target !== itemId) {
+                    isError = true;
+                    item.classList.add('shake');
+                    setTimeout(() => document.getElementById('pool-grooming').appendChild(item), 400);
+                }
+            });
+        });
+
+        if (isError) {
+            loseLife("Aturan Grooming tertukar! Periksa kembali mana yang khusus Pria, Wanita, atau berlaku untuk Keduanya.");
+            document.getElementById('btn-check-grooming').style.display = 'none';
+        } else {
+            playCorrect();
+            showModal("Tampil Sempurna! 👔", "Penampilan Anda sudah sesuai standar perusahaan.", true, false, () => {
+                switchScreen('screen-misi3a', 'screen-misi3b'); 
+                renderQuizQuestion();
+            });
+            addProgress(10); // reaches 75%
+        }
+    }
+
+    function renderQuizQuestion() {
+        const q = quizQuestions[currentQuizIndex];
+        document.getElementById('quiz-counter').innerText = `Kasus ${currentQuizIndex + 1} dari ${quizQuestions.length}`;
+        document.getElementById('sim-dialog-text').innerHTML = `<strong>${q.dialog.split(':')[0]}:</strong> ${q.dialog.split(':')[1] || q.dialog}`;
+        document.getElementById('sim-avatar').innerText = q.avatar;
+        document.getElementById('sim-avatar').style.background = q.bgColor;
+
+        const container = document.getElementById('sim-choices-container');
+        container.innerHTML = "";
+        selectedChoice = null;
+        isChoiceCorrect = false;
+        currentSimErrorReason = "";
+        document.getElementById('btn-check-sim').style.display = 'none';
+
+        // Acak pilihan ganda
+        const shuffledChoices = shuffleArray([...q.choices]);
+
+        shuffledChoices.forEach((choice, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'choice-btn';
+            
+            // Hilangkan huruf A/B/C di awal teks karena posisinya sudah diacak
+            let textClean = choice.text.replace(/^[A-C]\.\s/, '');
+            btn.innerText = textClean;
+            
+            btn.onclick = function() {
+                selectChoiceQuiz(this, choice.correct, choice.reason);
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function selectChoiceQuiz(element, isCorrect, reason) {
+        initAudio();
+        document.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedChoice = element;
+        isChoiceCorrect = isCorrect;
+        currentSimErrorReason = reason;
+        playTone(400, 'sine', 0.05);
+        document.getElementById('btn-check-sim').style.display = 'block';
+    }
+
+    function checkSimulation() {
+        if (!selectedChoice) return;
+
+        if (isChoiceCorrect) {
+            playCorrect();
+            addProgress(5); // Each question +5% (total 25%)
+            
+            currentQuizIndex++;
+            if (currentQuizIndex < quizQuestions.length) {
+                // Wait for the user to click "Mengerti" before loading the next question
+                showModal("Tepat Sekali!", "Respons yang sangat profesional.", true, false, () => {
+                    renderQuizQuestion();
+                });
+            } else {
+                // WIN STATE!
+                showModal("Luar Biasa!", "Anda berhasil menyelesaikan semua kasus dengan sempurna.", true, false, () => {
+                    document.getElementById('hud').style.display = 'none';
+                    switchScreen('screen-misi3b', 'screen-result');
+                    triggerConfetti();
+                });
+            }
+        } else {
+            selectedChoice.classList.add('shake');
+            setTimeout(() => selectedChoice.classList.remove('shake'), 400);
+            loseLife(`Kurang tepat! ${currentSimErrorReason}`);
+        }
+    }
+
+    // --- VISUAL EFFECTS (Confetti) ---
+    function triggerConfetti() {
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.style.display = 'block';
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const pieces = [];
+        const colors = ['#FF3B30', '#007AFF', '#FFCC00', '#34C759', '#FFFFFF'];
+
+        for(let i=0; i<100; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 5,
+                h: Math.random() * 10 + 5,
+                c: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2,
+                r: Math.random() * 360,
+                rs: (Math.random() - 0.5) * 5
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x + p.w/2, p.y + p.h/2);
+                ctx.rotate(p.r * Math.PI / 180);
+                ctx.fillStyle = p.c;
+                ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                ctx.restore();
+                
+                p.y += p.vy;
+                p.r += p.rs;
+                if(p.y > canvas.height) p.y = -20;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+</script>
+</body>
+</html>
